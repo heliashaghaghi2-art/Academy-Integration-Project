@@ -1,0 +1,138 @@
+{
+  "name": "Python Student Averages",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b159f792-ca0a-473d-ad8e-a0264dfd8926",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5000/student-averages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f9276660-4767-4ae6-b2b9-cee911e68f72",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst averages = data.averages || [];\n\nconst report = averages.map(student => ({\n    StudentID: student.StudentID,\n    FullName: `${student.FirstName} ${student.LastName}`,\n    CourseCount: student.CourseCount,\n    AverageScore: student.AverageScore,\n    Status: student.AverageScore === null\n        ? \"No Grades\"\n        : student.AverageScore >= 15\n            ? \"Good\"\n            : \"Needs Improvement\"\n}));\n\nreturn report.map(student => ({\n    json: student\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e5631356-b69f-4f2a-b28a-63aac22680f2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5077f95-b1bb-493a-98da-9d66c239b160",
+              "name": "StudentID",
+              "value": "={{ $json.StudentID }}",
+              "type": "number"
+            },
+            {
+              "id": "b83ab5ab-06b9-4644-8db4-3b3d1d9222dd",
+              "name": "FullName",
+              "value": "={{ $json.FullName }}",
+              "type": "string"
+            },
+            {
+              "id": "0ebe9218-abf8-4298-bed7-e74abf76050f",
+              "name": "CourseCount",
+              "value": "={{ $json.CourseCount }}",
+              "type": "number"
+            },
+            {
+              "id": "addb1326-36ab-4f8b-9dc9-b7fb60dd4143",
+              "name": "AverageScore",
+              "value": "={{ $json.AverageScore }}",
+              "type": "number"
+            },
+            {
+              "id": "b693c8ab-2e31-4938-bd23-8be08ea15088",
+              "name": "Status",
+              "value": "={{ $json.Status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        0
+      ],
+      "id": "075ae834-ddb1-40c1-ba17-5f66037360a9",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "43af805c-7eb4-4b91-b2dc-8b9bb8328dc9",
+  "meta": {
+    "instanceId": "dc786ae0731b798dc201428b615992475b281c213f4835d0ae1e6cc1dd119161"
+  },
+  "nodeGroups": [],
+  "id": "3hgEg3y7anJupAXK",
+  "tags": []
+}

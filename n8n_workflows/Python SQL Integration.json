@@ -1,0 +1,127 @@
+{
+  "name": "Python SQL Integration",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0224a68f-02d5-4252-8c45-0c474d0d1ff9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5000/students",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2937b0d7-d715-4b1b-8a41-1e8acf5daf98",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst students = data.students || [];\n\nconst studentNames = students.map(student => {\n    return `${student.FirstName} ${student.LastName}`;\n});\n\nreturn [\n    {\n        json: {\n            TotalStudents: data.count,\n            StudentNames: studentNames,\n            Success: data.success\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d44b6577-1a43-4401-8157-3680ad0836dd",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73faa72b-ed37-46ba-9349-8169ee453270",
+              "name": "Project",
+              "value": "Academy Integration Project",
+              "type": "string"
+            },
+            {
+              "id": "737c903b-37e8-4f90-972a-5f62010b8da5",
+              "name": "TotalStudents",
+              "value": "={{ $json.TotalStudents }}",
+              "type": "number"
+            },
+            {
+              "id": "551a7e38-1427-4e65-a493-aa60a53a6935",
+              "name": "StudentNames",
+              "value": "={{ $json.StudentNames }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        0
+      ],
+      "id": "2083fc89-fc26-4014-a355-352f98bd83fa",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dfd8a625-a17d-4fbc-b714-b989e7404fbf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dc786ae0731b798dc201428b615992475b281c213f4835d0ae1e6cc1dd119161"
+  },
+  "nodeGroups": [],
+  "id": "Cs7qRWFBkT3uRLuI",
+  "tags": []
+}
